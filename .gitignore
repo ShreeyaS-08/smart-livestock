@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local database - stays on your own computer
+*.db
+*.sqlite3
+
+# Animal photos uploaded while using the site (keep the empty folder only)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Secrets - never upload these
+.env
+*.key
+
+# Editor / system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

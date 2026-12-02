@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ animal.name }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('dashboard') }}">&larr; Back to dashboard</a>
+
+<div class="profile">
+  <div class="card profile-photo-card">
+    {% if animal.photo %}
+      <img class="profile-photo" src="{{ url_for('static', filename='uploads/' ~ animal.photo) }}" alt="Photo of {{ animal.name }}">
+    {% else %}
+      <div class="profile-photo profile-photo-empty">{{ animal.name[0]|upper }}</div>
+    {% endif %}
+    <h1>{{ animal.name }}</h1>
+    <p class="muted">{{ animal.species }}, {{ animal.breed }}</p>
+    <div class="profile-actions">
+      <a class="btn btn-edit" href="{{ url_for('edit_animal', pk=animal.id) }}">Edit details</a>
+      <form method="post" action="{{ url_for('delete_animal', pk=animal.id) }}"
+            onsubmit="return confirm('Delete {{ animal.name|e }} permanently? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="profile-details">
+    <section class="card">
+      <h2>Registered information</h2>
+      <dl class="details">
+        <div><dt>Animal ID</dt><dd>{{ animal.animal_id }}</dd></div>
+        <div><dt>Name</dt><dd>{{ animal.name }}</dd></div>
+        <div><dt>Age</dt><dd>{{ animal|age_text }}</dd></div>
+        <div><dt>Breed</dt><dd>{{ animal.breed }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ animal.gender }}</dd></div>
+        <div><dt>Species</dt><dd>{{ animal.species }}</dd></div>
+        <div><dt>Registered on</dt><dd>{{ animal.created_at[:10] }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Disease history</h2>
+      {% if animal.diseases %}
+        <p class="disease-text">{{ animal.diseases }}</p>
+      {% else %}
+        <p class="muted">No diseases recorded.</p>
+      {% endif %}
+    </section>
+
+    <!-- Live GPS location (filled in by static/js/profile_map.js) -->
+    <section class="card map-card" id="gps-card" data-url="{{ url_for('api_animal_location', pk=animal.id) }}">
+      <div class="map-card-head">
+        <h2>Live location</h2>
+        <span class="badge badge-none" id="gps-status">Checking...</span>
+      </div>
+      <p class="muted" id="gps-empty">Looking for GPS data...</p>
+      <div id="gps-data" class="hidden">
+        <dl class="details gps-details">
+          <div><dt>Animal ID</dt><dd>{{ animal.animal_id }}</dd></div>
+          <div><dt>Animal name</dt><dd>{{ animal.name }}</dd></div>
+          <div><dt>Latitude</dt><dd id="gps-lat">-</dd></div>
+          <div><dt>Longitude</dt><dd id="gps-lng">-</dd></div>
+          <div><dt>GPS satellites</dt><dd id="gps-sats">-</dd></div>
+          <div><dt>Last update</dt><dd id="gps-time">-</dd></div>
+        </dl>
+        <div id="profile-map" class="map"></div>
+      </div>
+    </section>
+
+    <!-- FUTURE: vaccination records and QR code cards can be added here -->
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/gps_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/profile_map.js') }}"></script>
+{% endblock %}

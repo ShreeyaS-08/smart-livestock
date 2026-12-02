@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your herd</h1>
+    <p class="muted">Search, filter and manage every animal on your farm.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('add_animal') }}">Add animal</a>
+</div>
+
+<!-- Statistics -->
+<section class="stats">
+  <div class="stat stat-main">
+    <span class="stat-number">{{ stats.total }}</span>
+    <span class="stat-label">Registered animals</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.females }}</span>
+    <span class="stat-label">Female</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.males }}</span>
+    <span class="stat-label">Male</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.with_disease }}</span>
+    <span class="stat-label">With disease notes</span>
+  </div>
+</section>
+
+<!-- Live herd map (updates by itself) -->
+<section class="card map-card" id="herd-map-card" data-url="{{ url_for('api_all_locations') }}">
+  <h2>Live herd map</h2>
+  <p class="muted" id="herd-map-status">Looking for GPS trackers...</p>
+  <div id="herd-map" class="map hidden"></div>
+</section>
+
+<!-- Search and filters -->
+<form class="card filters" method="get" action="{{ url_for('dashboard') }}">
+  <div class="field field-grow">
+    <label for="search">Search by name or ID</label>
+    <input type="text" id="search" name="search" value="{{ search }}" placeholder="For example Lakshmi or COW-101">
+  </div>
+  <div class="field">
+    <label for="species">Species</label>
+    <select id="species" name="species">
+      <option value="">All species</option>
+      {% for s in species_list %}
+        <option value="{{ s }}" {% if species == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="breed">Breed</label>
+    <select id="breed" name="breed">
+      <option value="">All breeds</option>
+      {% for b in breeds %}
+        <option value="{{ b.breed }}" {% if breed|lower == b.breed|lower %}selected{% endif %}>{{ b.breed }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="gender">Gender</label>
+    <select id="gender" name="gender">
+      <option value="">All</option>
+      {% for g in gender_list %}
+        <option value="{{ g }}" {% if gender == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-buttons">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if filters_active %}
+      <a class="btn btn-light" href="{{ url_for('dashboard') }}">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Animal list -->
+{% if animals %}
+  <p class="muted result-count">
+    {% if filters_active %}Showing {{ animals|length }} of {{ stats.total }} animals{% else %}All {{ animals|length }} animals{% endif %}
+  </p>
+  <div class="card table-card">
+    <table class="animal-table">
+      <thead>
+        <tr>
+          <th></th><th>ID</th><th>Name</th><th>Species</th><th>Breed</th><th>Gender</th><th>Age</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in animals %}
+        <tr>
+          <td data-label="Photo">
+            {% if a.photo %}
+              <img class="thumb" src="{{ url_for('static', filename='uploads/' ~ a.photo) }}" alt="Photo of {{ a.name }}">
+            {% else %}
+              <span class="thumb thumb-empty">{{ a.name[0]|upper }}</span>
+            {% endif %}
+          </td>
+          <td data-label="ID">{{ a.animal_id }}</td>
+          <td data-label="Name"><a class="name-link" href="{{ url_for('animal_profile', pk=a.id) }}">{{ a.name }}</a></td>
+          <td data-label="Species">{{ a.species }}</td>
+          <td data-label="Breed">{{ a.breed }}</td>
+          <td data-label="Gender">{{ a.gender }}</td>
+          <td data-label="Age">{{ a|age_text }}</td>
+          <td class="row-actions">
+            <a class="btn btn-small btn-light" href="{{ url_for('animal_profile', pk=a.id) }}">View</a>
+            <a class="btn btn-small btn-edit" href="{{ url_for('edit_animal', pk=a.id) }}">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% elif filters_active %}
+  <div class="card empty">
+    <h2>No animals match your search</h2>
+    <p class="muted">Try a different name or ID, or clear the filters.</p>
+    <a class="btn btn-light" href="{{ url_for('dashboard') }}">Clear search and filters</a>
+  </div>
+{% else %}
+  <div class="card empty">
+    <h2>No animals registered yet</h2>
+    <p class="muted">Add your first animal to start building your herd records.</p>
+    <a class="btn btn-primary" href="{{ url_for('add_animal') }}">Add your first animal</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/gps_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard_map.js') }}"></script>
+{% endblock %}

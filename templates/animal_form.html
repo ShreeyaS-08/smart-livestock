@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'add' %}Add Animal{% else %}Edit Animal{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if mode == 'add' %}Add an animal{% else %}Edit {{ animal.name }}{% endif %}</h1>
+    <p class="muted">Fields marked with * are required.</p>
+  </div>
+</div>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">Some details need fixing. Please check the highlighted fields.</div>
+{% endif %}
+
+<form class="card form" method="post" enctype="multipart/form-data" novalidate
+      action="{% if mode == 'add' %}{{ url_for('add_animal') }}{% else %}{{ url_for('edit_animal', pk=animal.id) }}{% endif %}">
+
+  <div class="form-grid">
+    <div class="field {% if errors.get('animal_id') %}has-error{% endif %}">
+      <label for="animal_id">Animal ID *</label>
+      <input type="text" id="animal_id" name="animal_id" value="{{ values.animal_id }}" maxlength="20" placeholder="For example COW-101" required>
+      {% if errors.get('animal_id') %}<p class="error">{{ errors.animal_id }}</p>{% endif %}
+    </div>
+
+    <div class="field {% if errors.get('name') %}has-error{% endif %}">
+      <label for="name">Animal name *</label>
+      <input type="text" id="name" name="name" value="{{ values.name }}" maxlength="50" required>
+      {% if errors.get('name') %}<p class="error">{{ errors.name }}</p>{% endif %}
+    </div>
+
+    <div class="field {% if errors.get('species') %}has-error{% endif %}">
+      <label for="species">Species *</label>
+      <select id="species" name="species" required>
+        <option value="">Choose species</option>
+        {% for s in species_list %}
+          <option value="{{ s }}" {% if values.species == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('species') %}<p class="error">{{ errors.species }}</p>{% endif %}
+    </div>
+
+    <div class="field {% if errors.get('breed') %}has-error{% endif %}">
+      <label for="breed">Breed *</label>
+      <input type="text" id="breed" name="breed" value="{{ values.breed }}" maxlength="50" placeholder="For example Gir, Murrah, Jamunapari" required>
+      {% if errors.get('breed') %}<p class="error">{{ errors.breed }}</p>{% endif %}
+    </div>
+
+    <div class="field {% if errors.get('gender') %}has-error{% endif %}">
+      <span class="label">Gender *</span>
+      <div class="choice-row">
+        {% for g in gender_list %}
+          <label class="choice">
+            <input type="radio" name="gender" value="{{ g }}" {% if values.gender == g %}checked{% endif %} required>
+            {{ g }}
+          </label>
+        {% endfor %}
+      </div>
+      {% if errors.get('gender') %}<p class="error">{{ errors.gender }}</p>{% endif %}
+    </div>
+
+    <div class="field {% if errors.get('age') %}has-error{% endif %}">
+      <span class="label">Age *</span>
+      <div class="age-row">
+        <div class="age-box">
+          <input type="number" id="age_years" name="age_years" value="{{ values.age_years }}" min="0" max="40" step="1" aria-label="Age in years" required>
+          <span>years</span>
+        </div>
+        <div class="age-box">
+          <input type="number" id="age_months" name="age_months" value="{{ values.age_months }}" min="0" max="11" step="1" aria-label="Extra months" placeholder="0">
+          <span>months</span>
+        </div>
+      </div>
+      {% if errors.get('age') %}<p class="error">{{ errors.age }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="field {% if errors.get('diseases') %}has-error{% endif %}">
+    <label for="diseases">Diseases (optional)</label>
+    <textarea id="diseases" name="diseases" rows="3" maxlength="500" placeholder="Write any past or current diseases. Leave empty if none.">{{ values.diseases }}</textarea>
+    {% if errors.get('diseases') %}<p class="error">{{ errors.diseases }}</p>{% endif %}
+  </div>
+
+  <div class="field {% if errors.get('photo') %}has-error{% endif %}">
+    <label for="photo">Photo (optional)</label>
+    {% if animal and animal.photo %}
+      <div class="current-photo">
+        <img class="thumb thumb-large" src="{{ url_for('static', filename='uploads/' ~ animal.photo) }}" alt="Current photo of {{ animal.name }}">
+        <label class="choice"><input type="checkbox" name="remove_photo" value="1"> Remove this photo</label>
+      </div>
+      <p class="hint">To replace it, choose a new picture below.</p>
+    {% endif %}
+    <input type="file" id="photo" name="photo" accept=".png,.jpg,.jpeg,.webp,image/*">
+    <p class="hint">PNG, JPG or WEBP, up to 5 MB.</p>
+    {% if errors.get('photo') %}<p class="error">{{ errors.photo }}</p>{% endif %}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if mode == 'add' %}Save animal{% else %}Save changes{% endif %}</button>
+    <a class="btn btn-light" href="{% if mode == 'add' %}{{ url_for('dashboard') }}{% else %}{{ url_for('animal_profile', pk=animal.id) }}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

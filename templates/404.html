@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+
+{% block content %}
+<div class="card empty">
+  <h2>We could not find that page</h2>
+  <p class="muted">The animal may have been deleted, or the link is not correct.</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+</div>
+{% endblock %}
